@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <ClientSideComponentInstance
+        Title="TacVanilla"
+        Location="ClientSideExtension.ApplicationCustomizer"
+        ComponentId="34b61d5b-1d22-4b30-a125-cdd8d19229b2"
+        Properties="{&quot;testMessage&quot;:&quot;Test message&quot;}">
+    </ClientSideComponentInstance>
+</Elements>

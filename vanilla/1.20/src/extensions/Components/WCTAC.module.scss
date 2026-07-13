@@ -1,0 +1,16 @@
+.wcTac {
+  display: table;
+  padding: 10px 0;
+  line-height: 1.4;
+  .wcTacItem {
+    display: table-row;
+    .wcTacKey {
+      display: table-cell;
+      font-weight: bold;
+      padding-right: 10px;
+    }
+    .wcTacValue {
+      display: table-cell;
+    }
+  }
+}

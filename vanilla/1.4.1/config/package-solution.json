@@ -1,0 +1,25 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+    "solution": {
+        "name": "tac-vanilla",
+        "id": "3580ae17-e908-4037-8c15-32862403b723",
+        "version": "1.0.0.121",
+        "includeClientSideAssets": true,
+        "features": [
+            {
+                "title": "SPSE Turbo AppCustomizer - Vanilla version",
+                "description": "Vanilla version of the SPSE Turbo AppCustomizer",
+                "id": "aa87a070-f27e-4a2a-9842-c9369c46b452",
+                "version": "1.0.0.0",
+                "assets": {
+                    "elementManifests": [
+                        "elements.xml"
+                    ]
+                }
+            }
+        ]
+    },
+    "paths": {
+        "zippedPackage": "solution/tac-vanilla.sppkg"
+    }
+}
