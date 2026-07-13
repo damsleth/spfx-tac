@@ -7,7 +7,7 @@ import { override } from "@microsoft/decorators"
 export interface ITACProperties { }
 
 export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITACProperties> {
-  private customPlaceholder: PlaceholderContent | undefined
+  private customPlaceholder: PlaceholderContent | null | undefined
   public customPlaceholderName: string = "#spSiteHeader" // modern sharepoint site header component
 
   @override
@@ -52,7 +52,7 @@ export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITACPr
     console.groupEnd()
   }
 
-  private getCustomPlaceholder(query: string): PlaceholderContent {
+  private getCustomPlaceholder(query: string): PlaceholderContent | null {
 
     console.log(`Trying to retrieve placeholder with query: ${query}`)
     
@@ -90,8 +90,11 @@ export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITACPr
         })
       }
     } else {
+      // changedEvent can fire on pages/timings where the site header isn't
+      // mounted. Return null (renderPlaceHolders guards for it) rather than
+      // throwing an unhandled error on every such event.
       console.log(`Placeholder with query: '${query}' not found`)
-      throw new Error(`Placeholder with query: '${query}' not found`)
+      return null
     }
   }
 }

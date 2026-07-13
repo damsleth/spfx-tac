@@ -1,60 +1,60 @@
 import * as React from "react"
 import styles from "./TAC.module.scss"
 
+// Default DocSet field names to surface when the host doesn't supply its own.
+// TODO: expose these through the extension's client-side properties instead of
+// hard-coding a specific site's schema here.
+const DEFAULT_DOCSET_PROPS: string[] = [
+  "Ansvarlig_x0020_POL",
+  "Avdeling",
+  "AssignedTo",
+  "DatoRkonferanse",
+  "DocumentSetDescription",
+  "Ekspederingsstatus",
+  "Eier_x0020_departement",
+  "FDStatus",
+  "Godkjenner",
+  "Kommentar_x0020_depr_x00e5_d",
+  "Kommentar_x0020_esjef",
+  "Kommentar_x0020_pol",
+  "L_x00f8_penummer",
+  "Merknader_x0020_for_x0020_godkjenning",
+  "Mottaker_x0020_avdeling",
+  "InternFrist",
+  "ParentList",
+  "Referanse_x0020_tidligere_x0020_r_x002d_notat",
+  "Skal_x0020_vurderes_x0020_av",
+  "Svarfrist",
+  "Title",
+  "Uttalelse",
+]
+
 interface ITACProps {
   webUrl?: string
   docSetProps?: string[]
 }
 
+interface IDocSetData {
+  [key: string]: string
+}
+
 interface ITACState {
   isError: boolean
   isLoading: boolean
-  docsetData?: {}
+  docsetData: IDocSetData
 }
 
 export class TAC extends React.Component<ITACProps, ITACState> {
+  // Resolved once from props; never mutate props directly.
+  private readonly docSetProps: string[]
 
   constructor(props: ITACProps) {
     super(props)
+    this.docSetProps = props.docSetProps || DEFAULT_DOCSET_PROPS
     this.state = {
       isError: false,
       isLoading: true,
       docsetData: {}
-    }
-    if (!props.docSetProps) {
-      // set props in some kind of config ui
-      props.docSetProps = [
-        // "Modified",
-        // "ContentTypeId",
-        // "ContentType",
-        // "Author",
-        // "Editor",
-        // "Created",
-        // "ID",
-        // "FileDirRef",
-        "Ansvarlig_x0020_POL",
-        "Avdeling",
-        "AssignedTo",
-        "DatoRkonferanse",
-        "DocumentSetDescription",
-        "Ekspederingsstatus",
-        "Eier_x0020_departement",
-        "FDStatus",
-        "Godkjenner",
-        "Kommentar_x0020_depr_x00e5_d",
-        "Kommentar_x0020_esjef",
-        "Kommentar_x0020_pol",
-        "L_x00f8_penummer",
-        "Merknader_x0020_for_x0020_godkjenning",
-        "Mottaker_x0020_avdeling",
-        "InternFrist",
-        "ParentList",
-        "Referanse_x0020_tidligere_x0020_r_x002d_notat",
-        "Skal_x0020_vurderes_x0020_av",
-        "Svarfrist",
-        "Title",
-        "Uttalelse",
-      ]
     }
   }
 
@@ -63,20 +63,21 @@ export class TAC extends React.Component<ITACProps, ITACState> {
       this.setState({ isLoading: false })
       return
     }
-    try {
-      this.fetchTurbo().then(data => this.setState({ docsetData: data, isLoading: false }))
-    } catch (e) {
-      console.log("Error in Turbo")
-      console.log(e)
-      this.setState({ isError: true, isLoading: false })
-    }
-    this.setState({ isLoading: false })
+    // fetchTurbo is async; errors must be caught on the promise, not with a
+    // synchronous try/catch, and isLoading must only flip once it resolves.
+    this.fetchTurbo()
+      .then(data => this.setState({ docsetData: data || {}, isLoading: false }))
+      .catch(e => {
+        console.log("Error in Turbo")
+        console.log(e)
+        this.setState({ isError: true, isLoading: false })
+      })
   }
 
   public renderDocsetdata(): JSX.Element {
     return (
       <div className={styles.docsetData}>
-        {Object.keys(this.state.docsetData).map((propKey: any) => (
+        {Object.keys(this.state.docsetData).map(propKey => (
           <div key={propKey} className={styles.docsetDataItem}>
             <div className={styles.docsetDataKey}>{propKey}</div>
             <div className={styles.docsetDataValue}>{this.state.docsetData[propKey]}</div>
@@ -86,43 +87,47 @@ export class TAC extends React.Component<ITACProps, ITACState> {
     )
   }
 
-  public render(): JSX.Element {
-    if (!this.state.isLoading && !this.state.isError && this.state.docsetData) {
-      return this.renderDocsetdata()
-    }
-    else if (this.state.isError) {
+  public render(): JSX.Element | null {
+    if (this.state.isError) {
       return <div className="docset-data">ERROR</div>
     }
-    else {
+    if (this.state.isLoading) {
       return <div className="docset-data">Loading...</div>
     }
+    // Only render the grid when we actually have data; on non-DocSet pages
+    // docsetData is empty and we render nothing.
+    if (Object.keys(this.state.docsetData).length > 0) {
+      return this.renderDocsetdata()
+    }
+    return null
   }
 
-  public shouldRenderDocsetData() {
+  public shouldRenderDocsetData(): boolean {
     return !!(
-      location.pathname.toLowerCase().indexOf(`docsethomepage.aspx`) > -1 &&
-      location.search.toLowerCase().indexOf(`id=`) > -1
+      location.pathname.toLowerCase().indexOf("docsethomepage.aspx") > -1 &&
+      location.search.toLowerCase().indexOf("id=") > -1
     )
   }
 
-  public async fetchTurbo(): Promise<any> {
+  public async fetchTurbo(): Promise<IDocSetData | null> {
     if (!this.shouldRenderDocsetData()) { return null }
-    try {
-      const dsProps = this.getDocSetPropsFromUrl()
-      const data = await fetch(`${dsProps.relativeUrl}/_api/web/lists('${dsProps.ListId}')/items(${dsProps.itemId})/fieldvaluesastext`, {
-        headers: { "credentials": "include", "accept": "application/json;odata=nometadata" }
-      }).then(r => r.json().then(d => d))
-      const docSetData = this.pruneTurbo(data)
-      return docSetData
-    } catch (e) {
-      console.log("Error in fetchTurbo")
-      console.log(e); this.setState({ isError: true }); return null
-    }
+    const dsProps = this.getDocSetPropsFromUrl()
+    const response = await fetch(
+      `${dsProps.relativeUrl}/_api/web/lists('${dsProps.ListId}')/items(${dsProps.itemId})/fieldvaluesastext`,
+      {
+        // `credentials` is a fetch option, not a header, so the SharePoint
+        // auth cookies are actually sent with the request.
+        credentials: "include",
+        headers: { accept: "application/json;odata=nometadata" }
+      }
+    )
+    const data = await response.json()
+    return this.pruneTurbo(data)
   }
 
-  public pruneTurbo(data: { Key: string }): any {
-    const docSetData = {}
-    this.props.docSetProps.forEach(prop => {
+  public pruneTurbo(data: IDocSetData): IDocSetData {
+    const docSetData: IDocSetData = {}
+    this.docSetProps.forEach(prop => {
       if (data[prop]) { docSetData[prop] = data[prop] }
     })
     return docSetData
@@ -131,17 +136,17 @@ export class TAC extends React.Component<ITACProps, ITACState> {
   public getDocSetPropsFromUrl() {
     const urlParams = new URLSearchParams(location.search)
     const rootFolder = urlParams.get("RootFolder")
-    const docSetProps = {
+    const listId = urlParams.get("List")
+    return {
       itemId: urlParams.get("ID"),
       FolderCTID: urlParams.get("FolderCTID"),
-      ListId: urlParams.get("List"),
+      // The `List` query param is a GUID wrapped in braces (e.g. {abc-...});
+      // strip them so the REST lists('<guid>') call resolves.
+      ListId: listId ? listId.replace(/[{}]/g, "") : null,
       RootFolder: rootFolder,
       RecSrc: urlParams.get("RecSrc"),
       viewid: urlParams.get("View"),
-      relativeUrl: rootFolder && rootFolder.split("/").slice(0, 3).join("/")
+      relativeUrl: rootFolder ? rootFolder.split("/").slice(0, 3).join("/") : null
     }
-    return docSetProps
   }
 }
-
-
