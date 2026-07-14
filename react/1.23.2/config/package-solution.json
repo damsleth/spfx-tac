@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "tac-react",
+    "id": "cff13029-e48c-437a-bcaf-facd9bd7fd7a",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "metadata": {
+      "shortDescription": {
+        "default": "TAC-React - the Turbo App Customizer, React edition"
+      },
+      "longDescription": {
+        "default": "Fetches the classic-mode Turbo from the current document set and renders it via React"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "TAC-React - the Turbo App Customizer, React edition",
+        "description": "Deploys a custom action which fetches the classic-mode Turbo from the current document set",
+        "id": "78034a0b-76ad-43ca-9066-f7e929bcd337",
+        "version": "1.0.0.0",
+        "assets": {
+          "elementManifests": [
+            "elements.xml",
+            "ClientSideInstance.xml"
+          ]
+        }
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/tac-react.sppkg"
+  }
+}

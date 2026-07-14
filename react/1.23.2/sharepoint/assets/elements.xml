@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <CustomAction
+        Title="TAC-React"
+        Location="ClientSideExtension.ApplicationCustomizer"
+        ClientSideComponentId="1837afde-e3e2-4069-b19e-31ef4f2dce21"
+        ClientSideComponentProperties="{&quot;testMessage&quot;:&quot;Test message&quot;}">
+    </CustomAction>
+</Elements>

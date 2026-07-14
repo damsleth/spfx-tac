@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "tac-react": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/TurboAppCustomizer.js",
+          "manifest": "./src/extensions/TurboAppCustomizer.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {}
+}

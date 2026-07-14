@@ -28,3 +28,6 @@ For use with SharePoint Online, uses Node 22 + Heft built tools. This is the lat
 ## Disclaimer
 This is a proof-of-concept, and not a production ready solution. Use at your own risk.  
 It is not supported by Microsoft and may break in future versions of SharePoint, or next tuesday for that matter.
+
+## License
+WTFPL
