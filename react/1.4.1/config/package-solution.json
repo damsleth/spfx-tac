@@ -3,7 +3,7 @@
     "solution": {
         "name": "tac-react",
         "id": "cff13029-e48c-437a-bcaf-facd9bd7fd7a",
-        "version": "1.0.0.133",
+        "version": "1.0.0.135",
         "includeClientSideAssets": true,
         "features": [
             {
@@ -13,7 +13,8 @@
                 "version": "1.0.0.0",
                 "assets": {
                     "elementManifests": [
-                        "elements.xml"
+                        "elements.xml",
+                        "ClientSideInstance.xml"
                     ]
                 }
             }

@@ -22,6 +22,14 @@ export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITurbo
     return Promise.resolve()
   }
 
+  protected onDispose(): void {
+    // Pair ReactDom.render with an unmount so the component tree is torn down
+    // when the extension is disposed.
+    if (this.fakePlaceholder) {
+      ReactDom.unmountComponentAtNode(this.fakePlaceholder)
+    }
+  }
+
   private renderPlaceHolders(): void {
     console.group("React-TAC renderPlaceHolders()")
     this.fakePlaceholder = this.getFakePlaceholder(".StandaloneList-header")

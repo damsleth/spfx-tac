@@ -38,14 +38,16 @@ interface IDocSetData {
   [key: string]: string
 }
 
+// Fields are optional (undefined when the query param is absent) so we avoid
+// `null` per the SPFx @rushstack/no-new-null convention.
 interface IDocSetUrlProps {
-  itemId: string | null
-  FolderCTID: string | null
-  ListId: string | null
-  RootFolder: string | null
-  RecSrc: string | null
-  viewid: string | null
-  relativeUrl: string | null
+  itemId?: string
+  FolderCTID?: string
+  ListId?: string
+  RootFolder?: string
+  RecSrc?: string
+  viewid?: string
+  relativeUrl?: string
 }
 
 interface ITACState {
@@ -97,7 +99,7 @@ export class TAC extends React.Component<ITACProps, ITACState> {
     )
   }
 
-  public render(): JSX.Element | null {
+  public render(): JSX.Element {
     if (this.state.isError) {
       return <div className="docset-data">ERROR</div>
     }
@@ -105,11 +107,11 @@ export class TAC extends React.Component<ITACProps, ITACState> {
       return <div className="docset-data">Loading...</div>
     }
     // Only render the grid when we actually have data; on non-DocSet pages
-    // docsetData is empty and we render nothing.
+    // docsetData is empty and we render nothing (an empty fragment).
     if (Object.keys(this.state.docsetData).length > 0) {
       return this.renderDocsetdata()
     }
-    return null
+    return <></>
   }
 
   public shouldRenderDocsetData(): boolean {
@@ -119,8 +121,8 @@ export class TAC extends React.Component<ITACProps, ITACState> {
     )
   }
 
-  public async fetchTurbo(): Promise<IDocSetData | null> {
-    if (!this.shouldRenderDocsetData()) { return null }
+  public async fetchTurbo(): Promise<IDocSetData | undefined> {
+    if (!this.shouldRenderDocsetData()) { return undefined }
     const dsProps = this.getDocSetPropsFromUrl()
     const response = await fetch(
       `${dsProps.relativeUrl}/_api/web/lists('${dsProps.ListId}')/items(${dsProps.itemId})/fieldvaluesastext`,
@@ -148,15 +150,15 @@ export class TAC extends React.Component<ITACProps, ITACState> {
     const rootFolder = urlParams.get("RootFolder")
     const listId = urlParams.get("List")
     return {
-      itemId: urlParams.get("ID"),
-      FolderCTID: urlParams.get("FolderCTID"),
+      itemId: urlParams.get("ID") ?? undefined,
+      FolderCTID: urlParams.get("FolderCTID") ?? undefined,
       // The `List` query param is a GUID wrapped in braces (e.g. {abc-...});
       // strip them so the REST lists('<guid>') call resolves.
-      ListId: listId ? listId.replace(/[{}]/g, "") : null,
-      RootFolder: rootFolder,
-      RecSrc: urlParams.get("RecSrc"),
-      viewid: urlParams.get("View"),
-      relativeUrl: rootFolder ? rootFolder.split("/").slice(0, 3).join("/") : null
+      ListId: listId ? listId.replace(/[{}]/g, "") : undefined,
+      RootFolder: rootFolder ?? undefined,
+      RecSrc: urlParams.get("RecSrc") ?? undefined,
+      viewid: urlParams.get("View") ?? undefined,
+      relativeUrl: rootFolder ? rootFolder.split("/").slice(0, 3).join("/") : undefined
     }
   }
 }

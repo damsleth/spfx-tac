@@ -1,13 +1,11 @@
-import {
-  BaseApplicationCustomizer, PlaceholderContent, PlaceholderName
-} from "@microsoft/sp-application-base"
+import { BaseApplicationCustomizer } from "@microsoft/sp-application-base"
 import { WcTac } from './Components/WCTAC'
 import { override } from "@microsoft/decorators"
 
 export interface ITACProperties { }
 
 export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITACProperties> {
-  private customPlaceholder: PlaceholderContent | undefined
+  private customPlaceholder: HTMLElement | null | undefined
   public customPlaceholderName: string = "#spSiteHeader" // modern sharepoint site header component
 
   @override
@@ -22,61 +20,62 @@ export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITACPr
     }
     finally {
       console.groupEnd()
-      return Promise.resolve<void>()
     }
+    return Promise.resolve()
   }
 
   // Renderer
-  // Checks for existing placeholdercontainer and renders the placeholder if it exists
-  // if the placeholder already exists, it will not be rendered again, but the existing one will be used
+  // Checks for an existing placeholder container and creates one if it doesn't
+  // exist yet. If the placeholder already exists it is reused rather than
+  // rendered again.
   private renderPlaceHolders(): void {
     console.group("TAC-Vanilla renderPlaceHolders()")
+
     this.customPlaceholder = this.getCustomPlaceholder(this.customPlaceholderName)
+
     if (this.customPlaceholder) {
       // We're agnostic to whether this is a new or existing placeholder
       console.log(`CustomPlaceholder '${this.customPlaceholderName}' found`)
-      if (this.customPlaceholder.domElement) {
-        console.log(`Rendering TAC-Vanilla placeholder with id: ${this.customPlaceholder.domElement.id}`)
-        const wcTac = new WcTac()
-        wcTac.id = "WcTac"
-        this.customPlaceholder.domElement.appendChild(wcTac)
-      }
+      console.log(`Rendering TAC-Vanilla placeholder with id: ${this.customPlaceholder.id}`)
+      const wcTac = new WcTac()
+      wcTac.id = "WcTac"
+      this.customPlaceholder.appendChild(wcTac)
     }
     else {
-      console.log(`CustomPlaceholder'${this.customPlaceholderName}' not found`)
+      console.log(`CustomPlaceholder '${this.customPlaceholderName}' not found`)
     }
     console.groupEnd()
   }
 
-  private getCustomPlaceholder(query: string): PlaceholderContent {
+  // We deliberately bypass SPFx's Top/Bottom placeholder model and manage our
+  // own element under the site header, so we return the DOM node directly
+  // rather than wrapping it in a PlaceholderContent.
+  private getCustomPlaceholder(query: string): HTMLElement | null {
     console.log(`Trying to retrieve placeholder with query: ${query}`)
+
     const placeholderContainer = document.querySelector(query)
-    const placeholderId = "CustomPlaceholder"
-    if (placeholderContainer) {
-      // Check if placeholder already exists
-      const existingPlaceholder = placeholderContainer.querySelector(`#${placeholderId}`)
-      if (existingPlaceholder) {
-        console.log(`Placeholder with query: '${query}' already exists`)
-        return new PlaceholderContent({
-          domElement: existingPlaceholder as HTMLDivElement,
-          placeholder: PlaceholderName["Custom"],
-          sequence: 1
-        })
-      }
-      const placeholder = document.createElement("div")
-      // placeholder.setAttribute("data-portal-placeholder", "true")
-      // placeholder.setAttribute("data-portal-placeholder-name", "Custom")
-      placeholder.id = "CustomPlaceholder"
-      placeholder.style.width = "100%"
-      placeholderContainer.appendChild(placeholder)
-      return new PlaceholderContent({
-        domElement: placeholder,
-        placeholder: PlaceholderName["Custom"],
-        sequence: 1
-      })
-    } else {
+    if (!placeholderContainer) {
+      // changedEvent can fire on pages/timings where the site header isn't
+      // mounted. Return null (renderPlaceHolders guards for it) rather than
+      // throwing an unhandled error on every such event.
       console.log(`Placeholder with query: '${query}' not found`)
       return null
     }
+
+    const placeholderId = "CustomPlaceholder"
+    // Reuse the placeholder if we already created it, otherwise append a new one.
+    // Cast rather than use the generic querySelector overload (the SPFx 1.4
+    // TypeScript version constrains that generic to tag-name literals).
+    let placeholder = placeholderContainer.querySelector(`#${placeholderId}`) as HTMLDivElement
+    if (placeholder) {
+      console.log(`Placeholder with query: '${query}' already exists`)
+      return placeholder
+    }
+
+    placeholder = document.createElement("div")
+    placeholder.id = placeholderId
+    placeholder.style.width = "100%"
+    placeholderContainer.appendChild(placeholder)
+    return placeholder
   }
 }
