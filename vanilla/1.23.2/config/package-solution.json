@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "tac-vanilla",
+    "id": "c5bea6fb-13ec-4ca6-b58f-dc78e75c99f6",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "metadata": {
+      "shortDescription": {
+        "default": "vanilla description"
+      },
+      "longDescription": {
+        "default": "vanilla description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "TAC-Vanilla - the Turbo App Customizer, vanilla edition",
+        "description": "A vanilla edition of the Turbo App Customizer",
+        "id": "1317530c-7aef-4986-8f47-dcb57b889270",
+        "version": "1.0.0.0",
+        "assets": {
+          "elementManifests": [
+            "elements.xml",
+            "ClientSideInstance.xml"
+          ]
+        }
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/vanilla.sppkg"
+  }
+}
