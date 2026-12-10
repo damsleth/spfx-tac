@@ -1,5 +1,5 @@
 import * as React from "react"
-import * as ReactDom from "react-dom"
+import { createRoot, type Root } from "react-dom/client"
 import { BaseApplicationCustomizer } from "@microsoft/sp-application-base"
 import { TAC } from "./Components/TAC"
 
@@ -7,6 +7,7 @@ export interface ITurboAppCustomizerProperties { }
 
 export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITurboAppCustomizerProperties> {
   private fakePlaceholder: HTMLElement | null | undefined
+  private root: Root | undefined
 
   public onInit(): Promise<void> {
     try {
@@ -23,20 +24,22 @@ export default class TurboAppCustomizer extends BaseApplicationCustomizer<ITurbo
   }
 
   protected onDispose(): void {
-    // Pair ReactDom.render with an unmount so the component tree is torn down
-    // when the extension is disposed.
-    if (this.fakePlaceholder) {
-      ReactDom.unmountComponentAtNode(this.fakePlaceholder)
-    }
+    this.root?.unmount()
+    this.root = undefined
   }
 
   private renderPlaceHolders(): void {
     console.group("React-TAC renderPlaceHolders()")
-    this.fakePlaceholder = this.getFakePlaceholder(".StandaloneList-header")
-    if (this.fakePlaceholder) {
-      console.log(`Rendering Turbo into placeholder with id: ${this.fakePlaceholder.id}`)
-      const element: React.ReactElement = React.createElement(TAC)
-      ReactDom.render(element, this.fakePlaceholder)
+    const placeholder = this.getFakePlaceholder(".StandaloneList-header")
+    if (placeholder) {
+      console.log(`Rendering Turbo into placeholder with id: ${placeholder.id}`)
+      // One root per placeholder node; SharePoint can replace the header on navigation.
+      if (!this.root || placeholder !== this.fakePlaceholder) {
+        this.root?.unmount()
+        this.root = createRoot(placeholder)
+      }
+      this.fakePlaceholder = placeholder
+      this.root.render(React.createElement(TAC))
     }
     else {
       console.log("FakePlaceholder not found")
