@@ -33,3 +33,6 @@ obj
 
 # Styles Generated Code
 *.scss.ts
+
+# Jest test results (SPFx 1.24)
+jest-output/

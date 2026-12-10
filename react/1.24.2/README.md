@@ -8,9 +8,9 @@ Document Set home pages, fetches the classic-mode DocSet field values and render
 
 ## Used SharePoint Framework Version
 
-![version](https://img.shields.io/badge/version-1.23.2-green.svg)
+![version](https://img.shields.io/badge/version-1.24.2-green.svg)
 
-Built with the Heft-based SPFx toolchain (SPFx v1.22+), React 17.
+Built with the Heft-based SPFx toolchain (SPFx v1.22+), React 18.
 
 ## Applies to
 
@@ -19,7 +19,7 @@ Built with the Heft-based SPFx toolchain (SPFx v1.22+), React 17.
 
 ## Prerequisites
 
-- Node.js `>=22.14.0 <23.0.0` (SPFx 1.23 supported range)
+- Node.js `>=22.14.0 <23.0.0`
 
 ## Minimal Path to Awesome
 
@@ -34,6 +34,7 @@ Built with the Heft-based SPFx toolchain (SPFx v1.22+), React 17.
 | Version | Date         | Comments                              |
 | ------- | ------------ | ------------------------------------- |
 | 1.23.2  | July 2026    | React edition on the Heft toolchain   |
+| 1.24.2  | December 2026 | Upgraded to SPFx 1.24.2 and React 18 |
 
 ## Disclaimer
 
